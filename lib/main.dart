@@ -2,7 +2,23 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: Splash())));
+void main() => runApp(const MyApp());
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(textDirection: TextDirection.rtl, child: Splash()),
+    );
+  }
+}
 
 class Splash extends StatefulWidget {
   const Splash({super.key});
@@ -175,3 +191,4 @@ class _GameState extends State<Game> {
     );
   }
 }
+ 
