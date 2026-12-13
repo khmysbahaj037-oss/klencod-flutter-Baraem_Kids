@@ -1,294 +1,103 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-void main() {
-  runApp(const BaraemKidsApp());
-}
+void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: Splash())));
 
-class BaraemKidsApp extends StatelessWidget {
-  const BaraemKidsApp({super.key});
-
+class Splash extends StatefulWidget {
+  const Splash({super.key});
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'براعم',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
-        useMaterial3: true,
-      ),
-      home: const Directionality(
-        textDirection: TextDirection.rtl,
-        child: SplashScreen(),
-      ),
-    );
-  }
+  State<Splash> createState() => _SplashState();
 }
 
-class SoundFeedback {
-  static void playTap() {
-    SystemSound.play(SystemSoundType.click);
-  }
-}
-
-class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
-
-  @override
-  State<SplashScreen> createState() => _SplashScreenState();
-}
-
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashState extends State<Splash> {
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 3), () {
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const Directionality(
-              textDirection: TextDirection.rtl,
-              child: MainMenuScreen(),
-            ),
-          ),
-        );
-      }
-    });
+    Timer(const Duration(seconds: 3), () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: Home()))));
   }
-
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Color(0xFFFFF8E1),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.star_rounded, size: 120, color: Colors.amber),
-            SizedBox(height: 20),
-            Text(
-              "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-              style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.teal),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 30),
-            CircularProgressIndicator(color: Colors.orange),
-          ],
-        ),
-      ),
-    );
+    return const Scaffold(backgroundColor: Color(0xFFFFF8E1), body: Center(child: Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.teal))));
   }
 }
 
-class MainMenuScreen extends StatelessWidget {
-  const MainMenuScreen({super.key});
-
+class Home extends StatelessWidget {
+  const Home({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFE0F7FA),
-      appBar: AppBar(
-        title: const Text("عالم البراعم الصغار", style: TextStyle(fontWeight: FontWeight.bold)),
-        centerTitle: true,
-        backgroundColor: Colors.teal,
-        foregroundColor: Colors.white,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: GridView.count(
-          crossAxisCount: 2,
-          crossAxisSpacing: 15,
-          mainAxisSpacing: 15,
-          children: [
-            _buildMenuCard(context, "١. الأرقام (1-100)", Icons.looks_one, Colors.orange, const NumbersScreen()),
-            _buildMenuCard(context, "٢. الحروف (أ - ي)", Icons.abc, Colors.purple, const LettersScreen()),
-            _buildMenuCard(context, "٣. سورة الفاتحة", Icons.menu_book, Colors.green, const FatihaScreen()),
-            _buildMenuCard(context, "٤. الألوان والصور", Icons.palette, Colors.pink, const BrainFocusScreen()),
-            _buildMenuCard(context, "٥. استراحة الألعاب", Icons.sports_esports, Colors.blue, const BalloonGameScreen()),
-          ],
-        ),
+      appBar: AppBar(title: const Text("براعم الصغار"), backgroundColor: Colors.teal, foregroundColor: Colors.white),
+      body: GridView.count(
+        crossAxisCount: 2, padding: const EdgeInsets.all(15), crossAxisSpacing: 15, mainAxisSpacing: 15,
+        children: [
+          btn(context, "١. الأرقام (1-100)", Colors.orange, const Numbers()),
+          btn(context, "٢. الحروف (أ-ي)", Colors.purple, const Letters()),
+          btn(context, "٣. سورة الفاتحة", Colors.green, const Fatiha()),
+          btn(context, "٤. الألوان والصور", Colors.pink, const Brain()),
+          btn(context, "٥. لعبة البالونات", Colors.blue, const Game()),
+        ],
       ),
     );
   }
-
-  Widget _buildMenuCard(BuildContext context, String title, IconData icon, Color color, Widget page) {
-    return InkWell(
-      onTap: () {
-        SoundFeedback.playTap();
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => Directionality(textDirection: TextDirection.rtl, child: page)),
-        );
-      },
-      child: Container(
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(25)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 60, color: Colors.white),
-            const SizedBox(height: 12),
-            Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget btn(BuildContext c, String t, Color col, Widget p) => InkWell(
+    onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => Directionality(textDirection: TextDirection.rtl, child: p))),
+    child: Container(decoration: BoxDecoration(color: col, borderRadius: BorderRadius.circular(20)), child: Center(child: Text(t, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold), textAlign: TextAlign.center))),
+  );
 }
 
-class NumbersScreen extends StatefulWidget {
-  const NumbersScreen({super.key});
-
+class Numbers extends StatefulWidget {
+  const Numbers({super.key});
   @override
-  State<NumbersScreen> createState() => _NumbersScreenState();
+  State<Numbers> createState() => _NumbersState();
 }
 
-class _NumbersScreenState extends State<NumbersScreen> {
-  int currentNumber = 1;
-
-  void _nextNumber() {
-    SoundFeedback.playTap();
-    if (currentNumber < 100) {
-      setState(() => currentNumber++);
-    } else {
-      _goToLetters();
-    }
-  }
-
-  void _goToLetters() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: LettersScreen())),
-    );
-  }
-
+class _NumbersState extends State<Numbers> {
+  int n = 1;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF3E0),
-      appBar: AppBar(title: const Text("تعلم الأرقام"), backgroundColor: Colors.orange, foregroundColor: Colors.white),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text("اضغط على الرقم", style: TextStyle(fontSize: 20, color: Colors.brown)),
-            const SizedBox(height: 20),
-            GestureDetector(
-              onTap: SoundFeedback.playTap,
-              child: Container(
-                width: 220,
-                height: 220,
-                decoration: const BoxDecoration(color: Colors.orange, shape: BoxShape.circle),
-                child: Center(
-                  child: Text("$currentNumber", style: const TextStyle(fontSize: 90, fontWeight: FontWeight.bold, color: Colors.white)),
-                ),
-              ),
-            ),
-            const SizedBox(height: 40),
-            ElevatedButton.icon(
-              onPressed: _nextNumber,
-              icon: const Icon(Icons.arrow_forward, size: 30),
-              label: const Text("الرقم التالي", style: TextStyle(fontSize: 24)),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15)),
-            ),
-            if (currentNumber >= 10) ...[
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: _goToLetters,
-                icon: const Icon(Icons.fast_forward),
-                label: const Text("تجاوز إلى الحروف", style: TextStyle(fontSize: 18)),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.purple, foregroundColor: Colors.white),
-              ),
-            ]
-          ],
-        ),
-      ),
+      appBar: AppBar(title: const Text("الأرقام"), backgroundColor: Colors.orange),
+      body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        CircleAvatar(radius: 90, backgroundColor: Colors.orange, child: Text("$n", style: const TextStyle(fontSize: 70, color: Colors.white))),
+        const SizedBox(height: 30),
+        ElevatedButton(onPressed: () => setState(() => n < 100 ? n++ : n = 1), child: const Text("الرقم التالي", style: TextStyle(fontSize: 22))),
+        if (n >= 10) TextButton(onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: Letters()))), child: const Text("تجاوز إلى الحروف >>")),
+      ])),
     );
   }
 }
 
-class LettersScreen extends StatefulWidget {
-  const LettersScreen({super.key});
-
+class Letters extends StatefulWidget {
+  const Letters({super.key});
   @override
-  State<LettersScreen> createState() => _LettersScreenState();
+  State<Letters> createState() => _LettersState();
 }
 
-class _LettersScreenState extends State<LettersScreen> {
-  final List<Map<String, String>> letters = [
-    {"char": "أ", "name": "أَلِف"}, {"char": "ب", "name": "بَاء"}, {"char": "ت", "name": "تَاء"},
-    {"char": "ث", "name": "ثَاء"}, {"char": "ج", "name": "جِيم"}, {"char": "ح", "name": "حَاء"},
-    {"char": "خ", "name": "خَاء"}, {"char": "د", "name": "دَال"}, {"char": "ذ", "name": "ذَال"},
-    {"char": "ر", "name": "رَاء"}, {"char": "ز", "name": "زَاي"}, {"char": "س", "name": "سِين"},
-    {"char": "ش", "name": "شِين"}, {"char": "ص", "name": "صَاد"}, {"char": "ض", "name": "ضَاد"},
-    {"char": "ط", "name": "طَاء"}, {"char": "ظ", "name": "ظَاء"}, {"char": "ع", "name": "عَيْن"},
-    {"char": "غ", "name": "غَيْن"}, {"char": "ف", "name": "فَاء"}, {"char": "ق", "name": "قَاف"},
-    {"char": "ك", "name": "كَاف"}, {"char": "ل", "name": "لَام"}, {"char": "م", "name": "مِيم"},
-    {"char": "ن", "name": "نُون"}, {"char": "هـ", "name": "هَاء"}, {"char": "و", "name": "وَاو"},
-    {"char": "ي", "name": "يَاء"},
-  ];
-  int index = 0;
-
-  void _nextLetter() {
-    SoundFeedback.playTap();
-    if (index < letters.length - 1) {
-      setState(() => index++);
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: FatihaScreen())),
-      );
-    }
-  }
-
+class _LettersState extends State<Letters> {
+  final l = ["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","هـ","و","ي"];
+  int i = 0;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3E5F5),
-      appBar: AppBar(title: const Text("الحروف الهجائية"), backgroundColor: Colors.purple, foregroundColor: Colors.white),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            GestureDetector(
-              onTap: SoundFeedback.playTap,
-              child: Container(
-                width: 220,
-                height: 220,
-                decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(35)),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(letters[index]["char"]!, style: const TextStyle(fontSize: 100, fontWeight: FontWeight.bold, color: Colors.white)),
-                    Text(letters[index]["name"]!, style: const TextStyle(fontSize: 24, color: Colors.white70)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 40),
-            ElevatedButton.icon(
-              onPressed: _nextLetter,
-              icon: const Icon(Icons.arrow_forward, size: 30),
-              label: Text(index == letters.length - 1 ? "انتقل للقرآن الكريم" : "الحرف التالي", style: const TextStyle(fontSize: 22)),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15)),
-            ),
-          ],
-        ),
-      ),
+      appBar: AppBar(title: const Text("الحروف"), backgroundColor: Colors.purple),
+      body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Container(width: 180, height: 180, decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(30)), child: Center(child: Text(l[i], style: const TextStyle(fontSize: 90, color: Colors.white)))),
+        const SizedBox(height: 30),
+        ElevatedButton(onPressed: () => i < l.length - 1 ? setState(() => i++) : Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: Fatiha()))), child: const Text("الحرف التالي", style: TextStyle(fontSize: 22))),
+      ])),
     );
   }
 }
-class FatihaScreen extends StatefulWidget {
-  const FatihaScreen({super.key});
 
+class Fatiha extends StatefulWidget {
+  const Fatiha({super.key});
   @override
-  State<FatihaScreen> createState() => _FatihaScreenState();
+  State<Fatiha> createState() => _FatihaState();
 }
 
-class _FatihaScreenState extends State<FatihaScreen> {
-  final List<List<String>> verses = [
+class _FatihaState extends State<Fatiha> {
+  final v = [
     ["بِسْمِ", "اللَّهِ", "الرَّحْمَٰنِ", "الرَّحِيمِ"],
     ["الْحَمْدُ", "لِلَّهِ", "رَبِّ", "الْعَالَمِينَ"],
     ["الرَّحْمَٰنِ", "الرَّحِيمِ"],
@@ -297,248 +106,72 @@ class _FatihaScreenState extends State<FatihaScreen> {
     ["اهْدِنَا", "الصِّرَاطَ", "الْمُسْتَقِيمَ"],
     ["صِرَاطَ", "الَّذِينَ", "أَنْعَمْتَ", "عَلَيْهِمْ", "غَيْرِ", "الْمَغْضُوبِ", "عَلَيْهِمْ", "وَلَا", "الضَّالِّينَ"],
   ];
-
-  int verseIndex = 0;
-  Set<int> tappedWords = {};
-
-  void _onWordTap(int wordIdx) {
-    SoundFeedback.playTap();
-    setState(() => tappedWords.add(wordIdx));
-  }
-
-  void _nextVerse() {
-    if (verseIndex < verses.length - 1) {
-      setState(() {
-        verseIndex++;
-        tappedWords.clear();
-      });
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: BalloonGameScreen())),
-      );
-    }
-  }
-
+  int vi = 0;
+  Set<int> tap = {};
   @override
   Widget build(BuildContext context) {
-    final currentWords = verses[verseIndex];
-    final allTapped = tappedWords.length == currentWords.length;
-
     return Scaffold(
-      backgroundColor: const Color(0xFFE8F5E9),
-      appBar: AppBar(title: Text("سورة الفاتحة - آية ${verseIndex + 1}"), backgroundColor: Colors.green, foregroundColor: Colors.white),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text("اضغط على كل كلمة لتضيء باللون الأخضر", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
-            const SizedBox(height: 30),
-            Wrap(
-              spacing: 12,
-              runSpacing: 15,
-              alignment: WrapAlignment.center,
-              children: List.generate(currentWords.length, (i) {
-                final isTapped = tappedWords.contains(i);
-                return GestureDetector(
-                  onTap: () => _onWordTap(i),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                    decoration: BoxDecoration(
-                      color: isTapped ? Colors.green : Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.green, width: 2),
-                    ),
-                    child: Text(
-                      currentWords[i],
-                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: isTapped ? Colors.white : Colors.black87),
-                    ),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 40),
-            if (allTapped)
-              ElevatedButton.icon(
-                onPressed: _nextVerse,
-                icon: const Icon(Icons.check_circle, size: 28),
-                label: Text(verseIndex == verses.length - 1 ? "انطلق للألعاب" : "الآية التالية", style: const TextStyle(fontSize: 22)),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15)),
-              ),
-          ],
-        ),
-      ),
+      appBar: AppBar(title: Text("سورة الفاتحة (${vi + 1}/7)"), backgroundColor: Colors.green),
+      body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Wrap(spacing: 10, runSpacing: 10, alignment: WrapAlignment.center, children: List.generate(v[vi].length, (idx) => ChoiceChip(label: Text(v[vi][idx], style: const TextStyle(fontSize: 26)), selected: tap.contains(idx), selectedColor: Colors.green.shade200, onSelected: (_) => setState(() => tap.add(idx))))),
+        const SizedBox(height: 30),
+        if (tap.length == v[vi].length) ElevatedButton(onPressed: () => vi < v.length - 1 ? setState(() { vi++; tap.clear(); }) : Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: Game()))), child: const Text("التالي", style: TextStyle(fontSize: 22))),
+      ])),
     );
   }
 }
 
-class BrainFocusScreen extends StatefulWidget {
-  const BrainFocusScreen({super.key});
-
+class Brain extends StatefulWidget {
+  const Brain({super.key});
   @override
-  State<BrainFocusScreen> createState() => _BrainFocusScreenState();
+  State<Brain> createState() => _BrainState();
 }
 
-class _BrainFocusScreenState extends State<BrainFocusScreen> {
-  final List<Map<String, dynamic>> challenges = [
-    {
-      "question": "أين اللون الأحمر؟",
-      "target": "أحمر",
-      "options": [
-        {"name": "أحمر", "color": Colors.red, "icon": Icons.circle},
-        {"name": "أزرق", "color": Colors.blue, "icon": Icons.circle},
-        {"name": "أبيض", "color": Colors.white, "icon": Icons.circle},
-        {"name": "أصفر", "color": Colors.amber, "icon": Icons.circle},
-      ]
-    },
-    {
-      "question": "أين السيارة؟",
-      "target": "سيارة",
-      "options": [
-        {"name": "بيت", "color": Colors.teal, "icon": Icons.home_rounded},
-        {"name": "سيارة", "color": Colors.redAccent, "icon": Icons.directions_car_rounded},
-        {"name": "طائرة", "color": Colors.blueAccent, "icon": Icons.flight_rounded},
-        {"name": "شجرة", "color": Colors.green, "icon": Icons.park_rounded},
-      ]
-    },
-    {
-      "question": "أين البيت؟",
-      "target": "بيت",
-      "options": [
-        {"name": "شمس", "color": Colors.orange, "icon": Icons.wb_sunny_rounded},
-        {"name": "نجمة", "color": Colors.purple, "icon": Icons.star_rounded},
-        {"name": "بيت", "color": Colors.brown, "icon": Icons.home_rounded},
-        {"name": "قلب", "color": Colors.pink, "icon": Icons.favorite_rounded},
-      ]
-    },
+class _BrainState extends State<Brain> {
+  int q = 0;
+  final qs = [
+    {"t": "أين اللون الأحمر؟", "ok": 0, "ops": [Colors.red, Colors.blue, Colors.white, Colors.amber], "ic": [Icons.circle, Icons.circle, Icons.circle, Icons.circle]},
+    {"t": "أين السيارة؟", "ok": 1, "ops": [Colors.teal, Colors.red, Colors.blue, Colors.green], "ic": [Icons.home, Icons.directions_car, Icons.flight, Icons.park]},
   ];
-
-  int qIndex = 0;
-
-  void _checkAnswer(String selected) {
-    SoundFeedback.playTap();
-    if (selected == challenges[qIndex]["target"]) {
-      if (qIndex < challenges.length - 1) {
-        setState(() => qIndex++);
-      } else {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: BalloonGameScreen())),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final current = challenges[qIndex];
+    final cur = qs[q];
     return Scaffold(
-      backgroundColor: const Color(0xFFFCE4EC),
-      appBar: AppBar(title: const Text("اختبار الذكاء والتركيز"), backgroundColor: Colors.pink, foregroundColor: Colors.white),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(current["question"], style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 30),
-          GridView.count(
-            shrinkWrap: true,
-            crossAxisCount: 2,
-            padding: const EdgeInsets.all(20),
-            crossAxisSpacing: 20,
-            mainAxisSpacing: 20,
-            children: (current["options"] as List).map((opt) {
-              return GestureDetector(
-                onTap: () => _checkAnswer(opt["name"]),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
-                    borderRadius: BorderRadius.circular(25),
-                    border: Border.all(color: Colors.pink.shade200, width: 3),
-                  ),
-                  child: Icon(opt["icon"], size: 100, color: opt["color"]),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text("التركيز"), backgroundColor: Colors.pink),
+      body: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text(cur["t"] as String, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+        GridView.count(shrinkWrap: true, crossAxisCount: 2, padding: const EdgeInsets.all(20), children: List.generate(4, (idx) => InkWell(
+          onTap: () { if (idx == cur["ok"]) { q < qs.length - 1 ? setState(() => q++) : Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: Game()))); } },
+          child: Card(child: Icon((cur["ic"] as List)[idx], size: 80, color: (cur["ops"] as List)[idx])),
+        ))),
+      ]),
     );
   }
 }
 
-class BalloonGameScreen extends StatefulWidget {
-  const BalloonGameScreen({super.key});
-
+class Game extends StatefulWidget {
+  const Game({super.key});
   @override
-  State<BalloonGameScreen> createState() => _BalloonGameScreenState();
+  State<Game> createState() => _GameState();
 }
 
-class _BalloonGameScreenState extends State<BalloonGameScreen> {
-  int score = 0;
-  int secondsLeft = 180;
-  Timer? _timer;
-  final Random _random = Random();
-  Color balloonColor = Colors.red;
-
+class _GameState extends State<Game> {
+  int s = 0, sec = 180;
+  Color c = Colors.red;
+  Timer? t;
   @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (secondsLeft > 0) {
-        setState(() => secondsLeft--);
-      } else {
-        timer.cancel();
-      }
-    });
-  }
-
+  void initState() { super.initState(); t = Timer.periodic(const Duration(seconds: 1), (_) => sec > 0 ? setState(() => sec--) : t?.cancel()); }
   @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _popBalloon() {
-    if (secondsLeft == 0) return;
-    SoundFeedback.playTap();
-    setState(() {
-      score++;
-      balloonColor = Colors.primaries[_random.nextInt(Colors.primaries.length)];
-    });
-  }
-
+  void dispose() { t?.cancel(); super.dispose(); }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFE3F2FD),
-      appBar: AppBar(title: const Text("لعبة البالونات"), backgroundColor: Colors.blue, foregroundColor: Colors.white),
-      body: Center(
-        child: secondsLeft == 0
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.emoji_events, size: 120, color: Colors.amber),
-                  const Text("انتهت المهمة بنجاح!", style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-                  Text("نقاطك: $score", style: const TextStyle(fontSize: 24, color: Colors.blue)),
-                ],
-              )
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text("الوقت المتبقي: $secondsLeft ثانية", style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.red)),
-                  const SizedBox(height: 10),
-                  Text("النقاط: $score", style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 40),
-                  GestureDetector(
-                    onTap: _popBalloon,
-                    child: Icon(Icons.circle, size: 160, color: balloonColor),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text("اضغط على البالون بسرعة!", style: TextStyle(fontSize: 20)),
-                ],
-              ),
-      ),
+      appBar: AppBar(title: const Text("اللعبة"), backgroundColor: Colors.blue),
+      body: Center(child: sec == 0 ? Text("انتهت المهمة! نقاطك: $s", style: const TextStyle(fontSize: 26)) : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text("الوقت: $sec ثانية | النقاط: $s", style: const TextStyle(fontSize: 22)),
+        const SizedBox(height: 30),
+        GestureDetector(onTap: () => setState(() { s++; c = Colors.primaries[Random().nextInt(Colors.primaries.length)]; }), child: Icon(Icons.circle, size: 150, color: c)),
+      ])),
     );
   }
 }
