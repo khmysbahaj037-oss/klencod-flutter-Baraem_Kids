@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+import 'package:flutter/services.dart';
 
 void main() {
   runApp(const BaraemKidsApp());
@@ -27,14 +27,9 @@ class BaraemKidsApp extends StatelessWidget {
   }
 }
 
-class VoiceHelper {
-  static final FlutterTts _tts = FlutterTts();
-
-  static Future<void> speak(String text) async {
-    await _tts.setLanguage("ar-SA");
-    await _tts.setSpeechRate(0.45);
-    await _tts.setPitch(1.1);
-    await _tts.speak(text);
+class SoundFeedback {
+  static void playTap() {
+    SystemSound.play(SystemSoundType.click);
   }
 }
 
@@ -49,8 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    VoiceHelper.speak("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ");
-    Timer(const Duration(seconds: 4), () {
+    Timer(const Duration(seconds: 3), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
@@ -123,17 +117,14 @@ class MainMenuScreen extends StatelessWidget {
   Widget _buildMenuCard(BuildContext context, String title, IconData icon, Color color, Widget page) {
     return InkWell(
       onTap: () {
-        VoiceHelper.speak(title);
+        SoundFeedback.playTap();
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => Directionality(textDirection: TextDirection.rtl, child: page)),
         );
       },
       child: Container(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(25),
-        ),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(25)),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -157,16 +148,10 @@ class NumbersScreen extends StatefulWidget {
 class _NumbersScreenState extends State<NumbersScreen> {
   int currentNumber = 1;
 
-  @override
-  void initState() {
-    super.initState();
-    VoiceHelper.speak("$currentNumber");
-  }
-
   void _nextNumber() {
+    SoundFeedback.playTap();
     if (currentNumber < 100) {
       setState(() => currentNumber++);
-      VoiceHelper.speak("$currentNumber");
     } else {
       _goToLetters();
     }
@@ -188,10 +173,10 @@ class _NumbersScreenState extends State<NumbersScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text("اضغط على الرقم لتسمعه", style: TextStyle(fontSize: 20, color: Colors.brown)),
+            const Text("اضغط على الرقم", style: TextStyle(fontSize: 20, color: Colors.brown)),
             const SizedBox(height: 20),
             GestureDetector(
-              onTap: () => VoiceHelper.speak("$currentNumber"),
+              onTap: SoundFeedback.playTap,
               child: Container(
                 width: 220,
                 height: 220,
@@ -246,16 +231,10 @@ class _LettersScreenState extends State<LettersScreen> {
   ];
   int index = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    VoiceHelper.speak(letters[index]["name"]!);
-  }
-
   void _nextLetter() {
+    SoundFeedback.playTap();
     if (index < letters.length - 1) {
       setState(() => index++);
-      VoiceHelper.speak(letters[index]["name"]!);
     } else {
       Navigator.pushReplacement(
         context,
@@ -274,13 +253,17 @@ class _LettersScreenState extends State<LettersScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             GestureDetector(
-              onTap: () => VoiceHelper.speak(letters[index]["name"]!),
+              onTap: SoundFeedback.playTap,
               child: Container(
                 width: 220,
                 height: 220,
                 decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(35)),
-                child: Center(
-                  child: Text(letters[index]["char"]!, style: const TextStyle(fontSize: 110, fontWeight: FontWeight.bold, color: Colors.white)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(letters[index]["char"]!, style: const TextStyle(fontSize: 100, fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text(letters[index]["name"]!, style: const TextStyle(fontSize: 24, color: Colors.white70)),
+                  ],
                 ),
               ),
             ),
@@ -297,7 +280,6 @@ class _LettersScreenState extends State<LettersScreen> {
     );
   }
 }
-
 class FatihaScreen extends StatefulWidget {
   const FatihaScreen({super.key});
 
@@ -319,8 +301,8 @@ class _FatihaScreenState extends State<FatihaScreen> {
   int verseIndex = 0;
   Set<int> tappedWords = {};
 
-  void _onWordTap(int wordIdx, String word) {
-    VoiceHelper.speak(word);
+  void _onWordTap(int wordIdx) {
+    SoundFeedback.playTap();
     setState(() => tappedWords.add(wordIdx));
   }
 
@@ -331,7 +313,6 @@ class _FatihaScreenState extends State<FatihaScreen> {
         tappedWords.clear();
       });
     } else {
-      VoiceHelper.speak("ما شاء الله! أتممت سورة الفاتحة، هيا نلعب!");
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: BalloonGameScreen())),
@@ -352,7 +333,7 @@ class _FatihaScreenState extends State<FatihaScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text("اضغط على كل كلمة لتسمعها وتضيء باللون الأخضر", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+            const Text("اضغط على كل كلمة لتضيء باللون الأخضر", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
             const SizedBox(height: 30),
             Wrap(
               spacing: 12,
@@ -361,7 +342,7 @@ class _FatihaScreenState extends State<FatihaScreen> {
               children: List.generate(currentWords.length, (i) {
                 final isTapped = tappedWords.contains(i);
                 return GestureDetector(
-                  onTap: () => _onWordTap(i, currentWords[i]),
+                  onTap: () => _onWordTap(i),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                     decoration: BoxDecoration(
@@ -435,30 +416,17 @@ class _BrainFocusScreenState extends State<BrainFocusScreen> {
 
   int qIndex = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    VoiceHelper.speak(challenges[qIndex]["question"]);
-  }
-
   void _checkAnswer(String selected) {
+    SoundFeedback.playTap();
     if (selected == challenges[qIndex]["target"]) {
-      VoiceHelper.speak("أحسنت يا بطل!");
       if (qIndex < challenges.length - 1) {
         setState(() => qIndex++);
-        Future.delayed(const Duration(seconds: 2), () => VoiceHelper.speak(challenges[qIndex]["question"]));
       } else {
-        Future.delayed(const Duration(seconds: 2), () {
-          if (mounted) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: BalloonGameScreen())),
-            );
-          }
-        });
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: BalloonGameScreen())),
+        );
       }
-    } else {
-      VoiceHelper.speak("حاول مرة أخرى");
     }
   }
 
@@ -471,17 +439,7 @@ class _BrainFocusScreenState extends State<BrainFocusScreen> {
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          GestureDetector(
-            onTap: () => VoiceHelper.speak(current["question"]),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.volume_up, size: 35, color: Colors.pink),
-                const SizedBox(width: 10),
-                Text(current["question"], style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
+          Text(current["question"], style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
           const SizedBox(height: 30),
           GridView.count(
             shrinkWrap: true,
@@ -526,13 +484,11 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> {
   @override
   void initState() {
     super.initState();
-    VoiceHelper.speak("وقت اللعب! فرقع البالونات");
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (secondsLeft > 0) {
         setState(() => secondsLeft--);
       } else {
         timer.cancel();
-        VoiceHelper.speak("انتهى وقت اللعب! أحسنت اليوم يا بطل");
       }
     });
   }
@@ -545,6 +501,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> {
 
   void _popBalloon() {
     if (secondsLeft == 0) return;
+    SoundFeedback.playTap();
     setState(() {
       score++;
       balloonColor = Colors.primaries[_random.nextInt(Colors.primaries.length)];

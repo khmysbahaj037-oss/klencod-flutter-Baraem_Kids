@@ -9,8 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  shared_preferences: ^2.2.2
-  flutter_tts: any
 
 flutter:
   uses-material-design: true
